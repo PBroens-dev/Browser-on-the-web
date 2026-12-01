@@ -16,29 +16,30 @@
     <div id="browser-container"></div>
 
     <script type="module">
-        import Hyperbeam from "https://unpkg.com";
+        import Hyperbeam from "https://cdn.jsdelivr.net/npm/@hyperbeam/web@latest/dist/index.js";
 
         async function initHyperbeam() {
             const container = document.getElementById("browser-container");
             const loadingText = document.getElementById("loading");
-            
+
             try {
-                // Request a live embed_url from our Vercel serverless function
                 const res = await fetch('/api/start-session', { method: 'POST' });
                 const data = await res.json();
-                
-                if (!data.embed_url) {
-                    throw new Error(data.error?.message || "No embed_url received");
+
+                if (!res.ok) {
+                    throw new Error(data.error || "Failed to start the browser session");
                 }
 
-                // Initialize the virtual computer
+                if (!data.embed_url) {
+                    throw new Error("No embed_url received");
+                }
+
                 await Hyperbeam(container, data.embed_url, {
                     timeout: 7000,
                     delegateKeyboard: true,
                 });
 
                 loadingText.innerText = "Virtual computer is active!";
-
             } catch (error) {
                 loadingText.innerText = "Error loading session: " + error.message;
                 console.error(error);
