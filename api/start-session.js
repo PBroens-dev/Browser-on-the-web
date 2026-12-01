@@ -13,7 +13,7 @@ export default async function handler(req, res) {
 
     try {
         // Updated to the stable Hyperbeam API endpoint
-        const response = await fetch('https://hyperbeam.com', {
+        const response = await fetch('https://api.hyperbeam.com/v2/vm', {
             method: 'POST',
             headers: {
                 'Authorization': `Bearer ${HYPERBEAM_API_KEY}`,
