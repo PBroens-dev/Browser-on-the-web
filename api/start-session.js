@@ -12,18 +12,14 @@ export default async function handler(req, res) {
     }
 
     try {
-        // Create a Hyperbeam session using the stable v2 API endpoint.
-        const response = await fetch('https://api.hyperbeam.com/v2/vm', {
+        const response = await fetch('https://engine.hyperbeam.com/v0/vm', {
             method: 'POST',
             headers: {
                 'Authorization': `Bearer ${HYPERBEAM_API_KEY}`,
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-                start_url: 'https://google.com',
-                profile: {
-                    load_default: true
-                }
+                start_url: 'https://google.com'
             })
         });
 
@@ -32,14 +28,14 @@ export default async function handler(req, res) {
 
         try {
             data = JSON.parse(responseText);
-        } catch (parseError) {
+        } catch {
             console.error('Hyperbeam returned non-JSON:', {
                 status: response.status,
                 body: responseText.slice(0, 1000)
             });
 
             return res.status(502).json({
-                error: `Hyperbeam returned an invalid response (HTTP ${response.status}).`
+                error: `Hyperbeam returned a non-JSON response (HTTP ${response.status}).`
             });
         }
 
@@ -50,7 +46,7 @@ export default async function handler(req, res) {
             });
 
             return res.status(response.status).json({
-                error: data.message || 'The Hyperbeam API rejected the request. Check your API key or billing status.'
+                error: data.message || data.error || `Hyperbeam rejected the request (HTTP ${response.status}).`
             });
         }
 
@@ -63,7 +59,6 @@ export default async function handler(req, res) {
             embed_url: data.embed_url,
             session_id: data.session_id
         });
-
     } catch (error) {
         console.error('Vercel Serverless Function Crash:', error);
         return res.status(502).json({
